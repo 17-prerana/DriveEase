@@ -1,0 +1,32 @@
+# Dependencies
+node_modules/
+
+# Environment secrets
+.env
+.env.*
+!.env.example
+
+# Frontend build output
+frontend/dist/
+
+# Vercel
+.vercel/
+
+# Test and coverage output
+coverage/
+
+# Logs and caches
+*.log
+npm-debug.log*
+.npm-cache/
+
+# Local Postman credentials and tokens
+postman/Car-Rental-Local.postman_environment.json
+
+# Backup archives
+*.zip
+*.zip.zip
+
+# OS files
+.DS_Store
+Thumbs.db

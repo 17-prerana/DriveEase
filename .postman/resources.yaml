@@ -1,0 +1,5 @@
+localResources:
+  collections:
+    - ../postman/Car-Rental-API.postman_collection.json
+workspace:
+  id: ''
