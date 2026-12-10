@@ -15,7 +15,7 @@ async function seed() {
     const existing = await getDb().then((db) => db.execute({ sql: 'SELECT id FROM cars WHERE registration_number = ? LIMIT 1', args: [car.registrationNumber] }));
     if (!existing.rows[0]) await createCar(car);
   }
-  console.log('Seed complete. SQLite/libSQL database initialized.');
+  console.log('Seed complete. SQLite database initialized.');
   await closeDatabase();
 }
 

@@ -14,7 +14,7 @@ paths:
           description: API is healthy
   /api/health/ready:
     get:
-      summary: Readiness check including SQLite/libSQL connectivity
+      summary: Readiness check including SQLite connectivity
       responses:
         '200': { description: API and database are ready }
         '503': { description: Database is not ready }

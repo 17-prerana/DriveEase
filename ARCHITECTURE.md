@@ -1,6 +1,6 @@
 # DriveEase architecture
 
-DriveEase is split into a Node.js/Express API and a React/Vite single-page frontend, backed by SQLite locally and Turso/libSQL in deployment.
+DriveEase is split into a Node.js/Express API and a React/Vite single-page frontend, backed by a direct SQLite file.
 
 ## Backend boundaries
 
@@ -25,4 +25,4 @@ npm test
 npm --prefix frontend run build
 ```
 
-`GET /api/health` is a liveness check. `GET /api/health/ready` verifies the SQLite/libSQL connection. Keep `.env` and local Postman environments uncommitted; use `.env.example` as the placeholder reference.
+`GET /api/health` is a liveness check. `GET /api/health/ready` verifies the SQLite connection. Keep `.env` and local Postman environments uncommitted; use `.env.example` as the placeholder reference.
