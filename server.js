@@ -2,10 +2,12 @@ require('dotenv').config();
 
 const app = require('./app');
 const connectDB = require('./config/db');
+const { validateEnvironment } = require('./config/env');
 
 const PORT = process.env.PORT || 5000;
 
 async function startServer() {
+  validateEnvironment();
   if (process.env.MONGO_URI || process.env.MONGODB_URI) {
     await connectDB();
   } else {
