@@ -51,6 +51,8 @@ paths:
       summary: List available cars
       parameters:
         - { name: available, in: query, schema: { type: string, enum: ['false'] } }
+        - { $ref: '#/components/parameters/Page' }
+        - { $ref: '#/components/parameters/Limit' }
       responses:
         '200': { description: Cars returned }
     post:
@@ -93,6 +95,9 @@ paths:
     get:
       summary: List bookings for the current user or all bookings for an admin
       security: [{ bearerAuth: [] }]
+      parameters:
+        - { $ref: '#/components/parameters/Page' }
+        - { $ref: '#/components/parameters/Limit' }
       responses: { '200': { description: Bookings returned } }
     post:
       summary: Create a booking
@@ -110,6 +115,9 @@ paths:
     get:
       summary: List the current user's bookings
       security: [{ bearerAuth: [] }]
+      parameters:
+        - { $ref: '#/components/parameters/Page' }
+        - { $ref: '#/components/parameters/Limit' }
       responses: { '200': { description: Bookings returned } }
   /api/bookings/{id}:
     parameters: [{ name: id, in: path, required: true, schema: { type: string } }]
@@ -154,6 +162,15 @@ paths:
         '200': { description: Dashboard returned }
         '403': { $ref: '#/components/responses/Forbidden' }
 components:
+  parameters:
+    Page:
+      name: page
+      in: query
+      schema: { type: integer, minimum: 1, default: 1 }
+    Limit:
+      name: limit
+      in: query
+      schema: { type: integer, minimum: 1, maximum: 100, default: 50 }
   securitySchemes:
     bearerAuth: { type: http, scheme: bearer, bearerFormat: JWT }
   schemas:

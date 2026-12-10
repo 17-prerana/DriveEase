@@ -75,6 +75,8 @@ The script checks health, registration, login, profile, authentication failures,
 | GET | `/api/admin/dashboard` | Admin |
 | GET | `/api/health` | Public |
 
+List endpoints accept optional `page` and `limit` query parameters. `limit` is capped at 100 and responses include a `pagination` object with `page`, `limit`, `total`, and `pages`.
+
 Booking totals are persisted as `totalDays` and `totalAmount`, where `totalAmount = pricePerDay * totalDays`. Past pickup dates, invalid ranges, unavailable cars, and overlapping non-cancelled bookings are rejected.
 
 ## Frontend
