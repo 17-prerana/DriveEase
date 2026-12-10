@@ -14,6 +14,19 @@ Simple REST API using Node.js, Express, MongoDB, Mongoose, bcryptjs and JWT.
 
 The server uses `MONGO_URI` as the canonical variable and also accepts the existing `MONGODB_URI` name as a fallback. Default port is `5000`. Protected requests use `Authorization: Bearer <token>`.
 
+## Authentication rate limiting
+
+`POST /api/auth/login` and `POST /api/auth/register` each allow a maximum of 10 requests per IP address during a 15-minute window. The 11th request receives HTTP `429` with a JSON response in the standard API format:
+
+```json
+{
+  "success": false,
+  "message": "Too many authentication attempts. Please try again in 15 minutes."
+}
+```
+
+Other API endpoints are not affected by this authentication limiter.
+
 ## Postman import and run order
 
 Import both files:
@@ -31,6 +44,12 @@ With MongoDB and the server running, execute:
 
 ```powershell
 node scripts/smoke-test.js
+```
+
+Run the automated rate-limit checks with:
+
+```powershell
+npm test
 ```
 
 The script checks health, registration, login, profile, authentication failures, duplicate registration, role protection, car CRUD, invalid/past dates, overlapping bookings, booking reads, cancellation, status updates, completed-booking cancellation protection, automatic totals, and the admin dashboard. It creates test users/bookings and deletes only its temporary car.
