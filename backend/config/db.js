@@ -13,9 +13,13 @@ function useRemoteSqlite() {
 }
 
 function databasePath() {
-  if (process.env.SQLITE_DATABASE_PATH) return path.resolve(process.env.SQLITE_DATABASE_PATH);
+  if (process.env.SQLITE_DATABASE_PATH) {
+    return path.isAbsolute(process.env.SQLITE_DATABASE_PATH)
+      ? process.env.SQLITE_DATABASE_PATH
+      : path.resolve(__dirname, '..', process.env.SQLITE_DATABASE_PATH);
+  }
   if (process.env.VERCEL === '1' || process.env.VERCEL_ENV) return '/tmp/driveease.db';
-  return path.resolve('data/driveease.db');
+  return path.resolve(__dirname, '..', 'data', 'driveease.db');
 }
 
 class SQLiteClient {

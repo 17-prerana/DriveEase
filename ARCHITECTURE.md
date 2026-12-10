@@ -1,15 +1,15 @@
 # DriveEase architecture
 
-DriveEase is split into a Node.js/Express API and a React/Vite single-page frontend, backed by a direct SQLite file.
+DriveEase is split into a Node.js/Express API under `backend/` and a React/Vite single-page frontend under `frontend/`, backed by a direct SQLite file locally or Turso in production.
 
 ## Backend boundaries
 
-- `routes/` defines the HTTP surface and applies authentication/authorization middleware.
-- `controllers/` implements authentication, fleet, booking, and admin use cases.
-- `repositories/` contains SQL data access and query indexes.
-- `middleware/` contains request protection, validation, pagination, correlation IDs, and error handling.
-- `config/` contains database, environment, CORS, and health checks.
-- `scripts/smoke-test.js` exercises the live API against a local SQLite-backed server.
+- `backend/routes/` defines the HTTP surface and applies authentication/authorization middleware.
+- `backend/controllers/` implements authentication, fleet, booking, and admin use cases.
+- `backend/repositories/` contains SQL data access and query indexes.
+- `backend/middleware/` contains request protection, validation, pagination, correlation IDs, and error handling.
+- `backend/config/` contains database, environment, CORS, and health checks.
+- `backend/scripts/smoke-test.js` exercises the live API against a local SQLite-backed server.
 
 Authentication uses short-lived request credentials in the `Authorization: Bearer` header and a server-side JWT secret. Public registration always creates a customer; admin access is granted only to an explicitly seeded admin account. Authentication endpoints are rate-limited, request bodies are bounded, and configured CORS origins are enforced when `CORS_ORIGINS` is set.
 
@@ -20,9 +20,9 @@ Bookings require date-only `YYYY-MM-DD` values, reject past or overlapping range
 ## Verification
 
 ```powershell
-npm run check
-npm test
+npm --prefix backend run check
+npm --prefix backend test
 npm --prefix frontend run build
 ```
 
-`GET /api/health` is a liveness check. `GET /api/health/ready` verifies the SQLite connection. Keep `.env` and local Postman environments uncommitted; use `.env.example` as the placeholder reference.
+`GET /api/health` is a liveness check. `GET /api/health/ready` verifies the SQLite connection. Keep `backend/.env` and local Postman environments uncommitted; use `backend/.env.example` as the placeholder reference.
