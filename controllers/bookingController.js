@@ -1,5 +1,6 @@
 const Booking = require('../models/Booking');
 const Car = require('../models/Car');
+const { canTransition } = require('./bookingLifecycle');
 
 function validDates(pickupDate, returnDate) {
   const pickup = new Date(pickupDate); const returned = new Date(returnDate); const today = new Date(); today.setHours(0, 0, 0, 0);
@@ -36,6 +37,17 @@ async function cancelBooking(req, res, next) {
   try { const booking = await Booking.findById(req.params.id); if (!booking) return res.status(404).json({ success: false, message: 'Booking not found' }); if (req.user.role !== 'admin' && booking.user.toString() !== req.user._id.toString()) return res.status(403).json({ success: false, message: 'You can cancel only your own bookings' }); if (booking.status === 'completed') return res.status(400).json({ success: false, message: 'Completed bookings cannot be cancelled' }); booking.status = 'cancelled'; await booking.save(); res.json({ success: true, message: 'Booking cancelled successfully', booking }); } catch (error) { next(error); }
 }
 async function updateStatus(req, res, next) {
-  try { const allowed = ['pending', 'confirmed', 'cancelled', 'completed']; if (!allowed.includes(req.body.status)) return res.status(400).json({ success: false, message: 'Invalid booking status' }); const booking = await Booking.findByIdAndUpdate(req.params.id, { status: req.body.status }, { new: true, runValidators: true }).populate('car').populate('user', 'name email'); if (!booking) return res.status(404).json({ success: false, message: 'Booking not found' }); res.json({ success: true, message: 'Booking status updated', booking }); } catch (error) { next(error); }
+  try {
+    const allowed = ['pending', 'confirmed', 'cancelled', 'completed'];
+    if (!allowed.includes(req.body.status)) return res.status(400).json({ success: false, message: 'Invalid booking status' });
+    const booking = await Booking.findById(req.params.id);
+    if (!booking) return res.status(404).json({ success: false, message: 'Booking not found' });
+    if (!canTransition(booking.status, req.body.status)) return res.status(400).json({ success: false, message: `Cannot change booking status from ${booking.status} to ${req.body.status}` });
+    booking.status = req.body.status;
+    await booking.save();
+    await booking.populate('car');
+    await booking.populate('user', 'name email');
+    res.json({ success: true, message: 'Booking status updated', booking });
+  } catch (error) { next(error); }
 }
 module.exports = { createBooking, getBookings, getMyBookings, getBooking, cancelBooking, updateStatus };
