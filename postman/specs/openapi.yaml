@@ -12,6 +12,12 @@ paths:
       responses:
         '200':
           description: API is healthy
+  /api/health/ready:
+    get:
+      summary: Readiness check including MongoDB connectivity
+      responses:
+        '200': { description: API and database are ready }
+        '503': { description: Database is not ready }
   /api/auth/register:
     post:
       summary: Register a customer
