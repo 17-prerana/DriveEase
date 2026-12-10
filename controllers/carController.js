@@ -1,10 +1,15 @@
 const Car = require('../models/Car');
+const { parsePagination, paginationMeta } = require('../middleware/pagination');
 
 async function getCars(req, res, next) {
   try {
     const filter = req.query.available === 'false' ? {} : { availability: true };
-    const cars = await Car.find(filter).sort({ createdAt: -1 });
-    res.json({ success: true, count: cars.length, cars });
+    const pagination = parsePagination(req.query);
+    const [cars, total] = await Promise.all([
+      Car.find(filter).sort({ createdAt: -1 }).skip(pagination.skip).limit(pagination.limit),
+      Car.countDocuments(filter)
+    ]);
+    res.json({ success: true, count: cars.length, pagination: paginationMeta({ ...pagination, total }), cars });
   } catch (error) { next(error); }
 }
 async function getCar(req, res, next) {

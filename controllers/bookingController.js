@@ -1,6 +1,7 @@
 const Booking = require('../models/Booking');
 const Car = require('../models/Car');
 const { canTransition } = require('./bookingLifecycle');
+const { parsePagination, paginationMeta } = require('../middleware/pagination');
 
 function validDates(pickupDate, returnDate) {
   const pickup = new Date(pickupDate); const returned = new Date(returnDate); const today = new Date(); today.setHours(0, 0, 0, 0);
@@ -22,12 +23,25 @@ async function createBooking(req, res, next) {
   } catch (error) { next(error); }
 }
 async function getBookings(req, res, next) {
-  try { const filter = req.user.role === 'admin' ? {} : { user: req.user._id }; const bookings = await Booking.find(filter).populate('car', 'brand model registrationNumber pricePerDay').populate('user', 'name email').sort({ createdAt: -1 }); res.json({ success: true, count: bookings.length, bookings }); } catch (error) { next(error); }
+  try {
+    const filter = req.user.role === 'admin' ? {} : { user: req.user._id };
+    const pagination = parsePagination(req.query);
+    const [bookings, total] = await Promise.all([
+      Booking.find(filter).populate('car', 'brand model registrationNumber pricePerDay').populate('user', 'name email').sort({ createdAt: -1 }).skip(pagination.skip).limit(pagination.limit),
+      Booking.countDocuments(filter)
+    ]);
+    res.json({ success: true, count: bookings.length, pagination: paginationMeta({ ...pagination, total }), bookings });
+  } catch (error) { next(error); }
 }
 async function getMyBookings(req, res, next) {
   try {
-    const bookings = await Booking.find({ user: req.user._id }).populate('car', 'brand model registrationNumber pricePerDay').sort({ createdAt: -1 });
-    res.json({ success: true, count: bookings.length, bookings });
+    const filter = { user: req.user._id };
+    const pagination = parsePagination(req.query);
+    const [bookings, total] = await Promise.all([
+      Booking.find(filter).populate('car', 'brand model registrationNumber pricePerDay').sort({ createdAt: -1 }).skip(pagination.skip).limit(pagination.limit),
+      Booking.countDocuments(filter)
+    ]);
+    res.json({ success: true, count: bookings.length, pagination: paginationMeta({ ...pagination, total }), bookings });
   } catch (error) { next(error); }
 }
 async function getBooking(req, res, next) {
