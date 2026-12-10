@@ -11,12 +11,15 @@ test('environment validation requires a JWT secret', () => {
 
 test('environment validation can require the database URI for database processes', () => {
   const originalSecret = process.env.JWT_SECRET;
-  const originalMongo = process.env.MONGO_URI;
+  const originalNodeEnv = process.env.NODE_ENV;
+  const originalTurso = process.env.TURSO_DATABASE_URL;
   process.env.JWT_SECRET = 'test-secret';
-  delete process.env.MONGO_URI;
-  delete process.env.MONGODB_URI;
-  assert.throws(() => validateEnvironment({ requireDatabase: true }), /MONGO_URI/);
+  process.env.NODE_ENV = 'production';
+  delete process.env.TURSO_DATABASE_URL;
+  assert.throws(() => validateEnvironment({ requireDatabase: true }), /TURSO_DATABASE_URL/);
   process.env.JWT_SECRET = originalSecret;
-  if (originalMongo === undefined) delete process.env.MONGO_URI;
-  else process.env.MONGO_URI = originalMongo;
+  if (originalNodeEnv === undefined) delete process.env.NODE_ENV;
+  else process.env.NODE_ENV = originalNodeEnv;
+  if (originalTurso === undefined) delete process.env.TURSO_DATABASE_URL;
+  else process.env.TURSO_DATABASE_URL = originalTurso;
 });

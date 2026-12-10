@@ -2,7 +2,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 
-const roots = ['app.js', 'server.js', 'seed-data.js', 'config', 'controllers', 'middleware', 'models', 'routes', 'scripts', 'test'];
+const roots = ['app.js', 'server.js', 'seed-data.js', 'config', 'controllers', 'middleware', 'repositories', 'routes', 'scripts', 'test'];
 const files = [];
 
 function collect(target) {

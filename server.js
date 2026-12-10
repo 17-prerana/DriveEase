@@ -1,19 +1,14 @@
 require('dotenv').config();
 
 const app = require('./app');
-const connectDB = require('./config/db');
+const { initializeDatabase, closeDatabase } = require('./config/db');
 const { validateEnvironment } = require('./config/env');
-const mongoose = require('mongoose');
 
 const PORT = process.env.PORT || 5000;
 
 async function startServer() {
-  validateEnvironment();
-  if (process.env.MONGO_URI || process.env.MONGODB_URI) {
-    await connectDB();
-  } else {
-    console.warn('MONGO_URI or MONGODB_URI is not set. Server will start, but database routes will not work.');
-  }
+  validateEnvironment({ requireDatabase: true });
+  await initializeDatabase();
 
   const server = app.listen(PORT, () => {
     console.log(`Car Rental API running on http://localhost:${PORT}`);
@@ -21,7 +16,7 @@ async function startServer() {
   const shutdown = async (signal) => {
     console.log(`${signal} received. Shutting down gracefully...`);
     server.close(async () => {
-      if (mongoose.connection.readyState !== 0) await mongoose.disconnect();
+      await closeDatabase();
       process.exit(0);
     });
   };

@@ -1,18 +1,18 @@
 # Car Rental Management System Backend
 
-Simple REST API using Node.js, Express, MongoDB, Mongoose, bcryptjs and JWT.
+Simple REST API using Node.js, Express, SQLite/libSQL, bcryptjs and JWT.
 
 ## Exact local setup
 
-1. Start MongoDB.
-2. Install dependencies: `npm install`.
-3. Copy `.env.example` to `.env`.
-4. Set a private `JWT_SECRET` and `SEED_ADMIN_PASSWORD` in `.env`. Keep `.env` uncommitted.
-5. Seed only when needed: `node seed-data.js`. The script creates/updates `admin@example.com` and upserts the two sample cars, so it is safe to run repeatedly.
+1. Install dependencies: `npm install`.
+2. Copy `.env.example` to `.env`.
+3. Set a private `JWT_SECRET` and `SEED_ADMIN_PASSWORD` in `.env`. Keep `.env` uncommitted.
+4. Local development uses `SQLITE_DATABASE_URL=file:./data/driveease.db`. Vercel production must set `TURSO_DATABASE_URL` and `TURSO_AUTH_TOKEN` for persistent SQLite-compatible storage.
+5. Seed only when needed: `node seed-data.js`. The script creates/updates `admin@example.com` and the two sample cars, so it is safe to run repeatedly.
 6. Start the API: `npm start` (development mode: `npm run dev`).
 7. Verify: `GET http://127.0.0.1:5000/api/health`.
 
-The server uses `MONGO_URI` as the canonical variable and also accepts the existing `MONGODB_URI` name as a fallback. Default port is `5000`. Protected requests use `Authorization: Bearer <token>`.
+The server uses local SQLite by default and Turso/libSQL when `TURSO_DATABASE_URL` is configured. Default port is `5000`. Protected requests use `Authorization: Bearer <token>`.
 
 ## Authentication rate limiting
 
@@ -40,7 +40,7 @@ The final Admin request deletes only the temporary car created by the collection
 
 ## Repeatable smoke test
 
-With MongoDB and the server running, execute:
+With the server running and SQLite/libSQL configured, execute:
 
 ```powershell
 node scripts/smoke-test.js
