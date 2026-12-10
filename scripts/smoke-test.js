@@ -38,6 +38,7 @@ async function main() {
   assert.ok(customerToken, 'registration should return a token');
   const loggedIn = await expect('customer login', '/api/auth/login', json(customer), 200);
   const loginToken = loggedIn.token;
+  await expect('case-insensitive customer login', '/api/auth/login', json({ email: customer.email.toUpperCase(), password: customer.password }), 200);
   await expect('customer profile', '/api/auth/profile', { headers: auth(loginToken) }, 200);
   await expect('reject unauthenticated profile', '/api/auth/profile', {}, 401);
   await expect('reject duplicate registration', '/api/auth/register', json(customer), 409);

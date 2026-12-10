@@ -15,7 +15,7 @@ async function register(req, res, next) {
 
 async function login(req, res, next) {
   try {
-    const user = await User.findOne({ email: req.body.email }).select('+password');
+    const user = await User.findOne({ email: req.body.email.trim().toLowerCase() }).select('+password');
     if (!user || !(await bcrypt.compare(req.body.password || '', user.password))) return res.status(401).json({ success: false, message: 'Invalid email or password' });
     res.json({ success: true, message: 'Login successful', token: tokenFor(user), user: safeUser(user) });
   } catch (error) { next(error); }
