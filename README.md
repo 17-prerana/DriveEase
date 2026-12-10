@@ -7,7 +7,7 @@ Simple REST API using Node.js, Express, SQLite, bcryptjs and JWT.
 1. Install dependencies: `npm install`.
 2. Copy `.env.example` to `.env`.
 3. Set a private `JWT_SECRET` and `SEED_ADMIN_PASSWORD` in `.env`. Keep `.env` uncommitted.
-4. Local development uses `SQLITE_DATABASE_PATH=data/driveease.db`. Vercel uses `/tmp/driveease.db` for the direct-SQLite demo deployment.
+4. Local development uses `SQLITE_DATABASE_PATH=data/driveease.db`. For Vercel, connect a Turso SQLite database and set `TURSO_DATABASE_URL` and `TURSO_AUTH_TOKEN` in the Vercel project environment. The app uses Turso when those variables are set, and local SQLite otherwise. Vercel's `/tmp` database is temporary and should not be used for accounts that must survive across requests.
 5. Seed only when needed: `node seed-data.js`. The script creates/updates `admin@example.com` and six sample cars across several fuel types and vehicle classes, so it is safe to run repeatedly.
 6. Start the API: `npm start` (development mode: `npm run dev`).
 7. Verify: `GET http://127.0.0.1:5000/api/health`.
