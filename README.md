@@ -52,6 +52,8 @@ Run the automated rate-limit checks with:
 npm test
 ```
 
+Run the backend syntax check with `npm run check`. The frontend production bundle is verified with `npm --prefix frontend run build`.
+
 The script checks health, registration, login, profile, authentication failures, duplicate registration, role protection, car CRUD, invalid/past dates, overlapping bookings, booking reads, cancellation, status updates, completed-booking cancellation protection, automatic totals, and the admin dashboard. It creates test users/bookings and deletes only its temporary car.
 
 ## API routes
