@@ -13,4 +13,6 @@ const carSchema = new mongoose.Schema({
   availability: { type: Boolean, default: true }
 }, { timestamps: true });
 
+carSchema.index({ availability: 1, createdAt: -1 });
+
 module.exports = mongoose.model('Car', carSchema);
