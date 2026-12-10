@@ -3,12 +3,14 @@ require('dotenv').config();
 const app = require('./app');
 const { initializeDatabase, closeDatabase } = require('./config/db');
 const { validateEnvironment } = require('./config/env');
+const { seedCars } = require('./seed-data');
 
 const PORT = process.env.PORT || 5000;
 
 async function startServer() {
   validateEnvironment({ requireDatabase: true });
   await initializeDatabase();
+  await seedCars();
 
   const server = app.listen(PORT, () => {
     console.log(`Car Rental API running on http://localhost:${PORT}`);
