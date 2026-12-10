@@ -12,10 +12,11 @@ async function seed() {
   await mongoose.connect(mongoUri);
   const password = await bcrypt.hash(adminPassword, 10);
   await User.updateOne({ email: 'admin@example.com' }, { $set: { name: 'System Admin', password, role: 'admin' } }, { upsert: true });
-  await Car.insertMany([
+  const cars = [
     { brand: 'Toyota', model: 'Innova', year: 2023, registrationNumber: 'MH01AB1234', pricePerDay: 2500, fuelType: 'diesel', transmission: 'manual', seats: 7, image: '', availability: true },
     { brand: 'Honda', model: 'City', year: 2022, registrationNumber: 'MH02CD5678', pricePerDay: 1800, fuelType: 'petrol', transmission: 'automatic', seats: 5, image: '', availability: true }
-  ]);
+  ];
+  await Car.bulkWrite(cars.map((car) => ({ updateOne: { filter: { registrationNumber: car.registrationNumber }, update: { $set: car }, upsert: true } })));
   console.log('Seed complete. Admin account: admin@example.com (password supplied through SEED_ADMIN_PASSWORD)');
   await mongoose.disconnect();
 }

@@ -8,7 +8,7 @@ Simple REST API using Node.js, Express, MongoDB, Mongoose, bcryptjs and JWT.
 2. Install dependencies: `npm install`.
 3. Copy `.env.example` to `.env`.
 4. Set a private `JWT_SECRET` and `SEED_ADMIN_PASSWORD` in `.env`. Keep `.env` uncommitted.
-5. Seed only when needed: `node seed-data.js`. The script creates/updates `admin@example.com` and inserts the two sample cars. Repeated runs may hit duplicate registration numbers.
+5. Seed only when needed: `node seed-data.js`. The script creates/updates `admin@example.com` and upserts the two sample cars, so it is safe to run repeatedly.
 6. Start the API: `npm start` (development mode: `npm run dev`).
 7. Verify: `GET http://127.0.0.1:5000/api/health`.
 
