@@ -1,5 +1,6 @@
 const express = require('express');
 const cors = require('cors');
+const mongoose = require('mongoose');
 const authRoutes = require('./routes/authRoutes');
 const carRoutes = require('./routes/carRoutes');
 const bookingRoutes = require('./routes/bookingRoutes');
@@ -8,6 +9,7 @@ const { notFound, errorHandler } = require('./middleware/errorMiddleware');
 const securityHeaders = require('./middleware/securityHeaders');
 const requestId = require('./middleware/requestId');
 const { allowedOrigins, corsOriginChecker } = require('./config/cors');
+const { isDatabaseReady } = require('./config/health');
 
 const app = express();
 app.disable('x-powered-by');
@@ -18,6 +20,10 @@ app.use(express.json({ limit: '100kb' }));
 
 app.get('/', (req, res) => res.json({ message: 'Car Rental Management System API', version: '1.0.0' }));
 app.get('/api/health', (req, res) => res.json({ success: true, message: 'API is healthy' }));
+app.get('/api/health/ready', (req, res) => {
+  if (!isDatabaseReady(mongoose.connection.readyState)) return res.status(503).json({ success: false, message: 'Database is not ready' });
+  res.json({ success: true, message: 'API and database are ready' });
+});
 app.use('/api/auth', authRoutes);
 app.use('/api/cars', carRoutes);
 app.use('/api/bookings', bookingRoutes);
