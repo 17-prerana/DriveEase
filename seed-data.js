@@ -10,7 +10,11 @@ async function seed() {
   await upsertAdmin({ email: 'admin@example.com', name: 'System Admin', password: await bcrypt.hash(process.env.SEED_ADMIN_PASSWORD, 10) });
   for (const car of [
     { brand: 'Toyota', model: 'Innova', year: 2023, registrationNumber: 'MH01AB1234', pricePerDay: 2500, fuelType: 'diesel', transmission: 'manual', seats: 7, image: '', availability: true },
-    { brand: 'Honda', model: 'City', year: 2022, registrationNumber: 'MH02CD5678', pricePerDay: 1800, fuelType: 'petrol', transmission: 'automatic', seats: 5, image: '', availability: true }
+    { brand: 'Honda', model: 'City', year: 2022, registrationNumber: 'MH02CD5678', pricePerDay: 1800, fuelType: 'petrol', transmission: 'automatic', seats: 5, image: '', availability: true },
+    { brand: 'Hyundai', model: 'Creta', year: 2024, registrationNumber: 'MH03EF9012', pricePerDay: 2200, fuelType: 'petrol', transmission: 'automatic', seats: 5, image: '', availability: true },
+    { brand: 'Tata', model: 'Nexon EV', year: 2024, registrationNumber: 'MH04GH3456', pricePerDay: 2100, fuelType: 'electric', transmission: 'automatic', seats: 5, image: '', availability: true },
+    { brand: 'Maruti Suzuki', model: 'Swift', year: 2023, registrationNumber: 'MH05IJ7890', pricePerDay: 1400, fuelType: 'petrol', transmission: 'manual', seats: 5, image: '', availability: true },
+    { brand: 'Mahindra', model: 'XUV700', year: 2024, registrationNumber: 'MH06KL1234', pricePerDay: 3200, fuelType: 'diesel', transmission: 'automatic', seats: 7, image: '', availability: true }
   ]) {
     const existing = await getDb().then((db) => db.execute({ sql: 'SELECT id FROM cars WHERE registration_number = ? LIMIT 1', args: [car.registrationNumber] }));
     if (!existing.rows[0]) await createCar(car);

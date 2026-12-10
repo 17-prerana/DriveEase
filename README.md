@@ -8,7 +8,7 @@ Simple REST API using Node.js, Express, SQLite, bcryptjs and JWT.
 2. Copy `.env.example` to `.env`.
 3. Set a private `JWT_SECRET` and `SEED_ADMIN_PASSWORD` in `.env`. Keep `.env` uncommitted.
 4. Local development uses `SQLITE_DATABASE_PATH=data/driveease.db`. Vercel uses `/tmp/driveease.db` for the direct-SQLite demo deployment.
-5. Seed only when needed: `node seed-data.js`. The script creates/updates `admin@example.com` and the two sample cars, so it is safe to run repeatedly.
+5. Seed only when needed: `node seed-data.js`. The script creates/updates `admin@example.com` and six sample cars across several fuel types and vehicle classes, so it is safe to run repeatedly.
 6. Start the API: `npm start` (development mode: `npm run dev`).
 7. Verify: `GET http://127.0.0.1:5000/api/health`.
 
