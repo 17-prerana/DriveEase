@@ -1,0 +1,207 @@
+openapi: 3.0.3
+info:
+  title: DriveEase Car Rental API
+  version: 1.0.0
+  description: REST API for authentication, fleet management, bookings, and administration.
+servers:
+  - url: http://127.0.0.1:5000
+paths:
+  /api/health:
+    get:
+      summary: Health check
+      responses:
+        '200':
+          description: API is healthy
+  /api/auth/register:
+    post:
+      summary: Register a customer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RegisterRequest'
+      responses:
+        '201': { description: Registration successful }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '429': { $ref: '#/components/responses/RateLimited' }
+  /api/auth/login:
+    post:
+      summary: Log in
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+      responses:
+        '200': { description: Login successful }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '429': { $ref: '#/components/responses/RateLimited' }
+  /api/auth/profile:
+    get:
+      summary: Get current user profile
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: Profile returned }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+  /api/cars:
+    get:
+      summary: List available cars
+      parameters:
+        - { name: available, in: query, schema: { type: string, enum: ['false'] } }
+      responses:
+        '200': { description: Cars returned }
+    post:
+      summary: Create a car
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CarInput' }
+      responses:
+        '201': { description: Car created }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /api/cars/{id}:
+    parameters: [{ name: id, in: path, required: true, schema: { type: string } }]
+    get:
+      summary: Get a car
+      responses:
+        '200': { description: Car returned }
+        '404': { $ref: '#/components/responses/NotFound' }
+    put:
+      summary: Update a car
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CarInput' }
+      responses:
+        '200': { description: Car updated }
+        '403': { $ref: '#/components/responses/Forbidden' }
+    delete:
+      summary: Delete a car
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: Car deleted }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /api/bookings:
+    get:
+      summary: List bookings for the current user or all bookings for an admin
+      security: [{ bearerAuth: [] }]
+      responses: { '200': { description: Bookings returned } }
+    post:
+      summary: Create a booking
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/BookingInput' }
+      responses:
+        '201': { description: Booking created }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '409': { $ref: '#/components/responses/Conflict' }
+  /api/bookings/my-bookings:
+    get:
+      summary: List the current user's bookings
+      security: [{ bearerAuth: [] }]
+      responses: { '200': { description: Bookings returned } }
+  /api/bookings/{id}:
+    parameters: [{ name: id, in: path, required: true, schema: { type: string } }]
+    get:
+      summary: Get a booking
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: Booking returned }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /api/bookings/{id}/cancel:
+    parameters: [{ name: id, in: path, required: true, schema: { type: string } }]
+    patch:
+      summary: Cancel a booking
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: Booking cancelled }
+        '400': { $ref: '#/components/responses/BadRequest' }
+  /api/bookings/{id}/status:
+    parameters: [{ name: id, in: path, required: true, schema: { type: string } }]
+    patch:
+      summary: Update booking status
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [status]
+              properties:
+                status: { type: string, enum: [pending, confirmed, cancelled, completed] }
+      responses:
+        '200': { description: Booking status updated }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /api/admin/dashboard:
+    get:
+      summary: Get admin dashboard metrics
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: Dashboard returned }
+        '403': { $ref: '#/components/responses/Forbidden' }
+components:
+  securitySchemes:
+    bearerAuth: { type: http, scheme: bearer, bearerFormat: JWT }
+  schemas:
+    RegisterRequest:
+      type: object
+      required: [name, email, password]
+      properties:
+        name: { type: string, minLength: 2 }
+        email: { type: string, format: email }
+        password: { type: string, minLength: 6 }
+        role: { type: string, enum: [customer] }
+    LoginRequest:
+      type: object
+      required: [email, password]
+      properties:
+        email: { type: string, format: email }
+        password: { type: string }
+    CarInput:
+      type: object
+      required: [brand, model, year, registrationNumber, pricePerDay, fuelType, transmission, seats]
+      properties:
+        brand: { type: string }
+        model: { type: string }
+        year: { type: integer, minimum: 1900 }
+        registrationNumber: { type: string }
+        pricePerDay: { type: number, minimum: 0 }
+        fuelType: { type: string, enum: [petrol, diesel, electric, hybrid, cng] }
+        transmission: { type: string, enum: [manual, automatic] }
+        seats: { type: integer, minimum: 1 }
+        image: { type: string }
+        availability: { type: boolean }
+    BookingInput:
+      type: object
+      required: [car, pickupDate, returnDate]
+      properties:
+        car: { type: string }
+        pickupDate: { type: string, format: date }
+        returnDate: { type: string, format: date }
+  responses:
+    BadRequest:
+      description: Invalid request
+    Unauthorized:
+      description: Authentication required or invalid
+    Forbidden:
+      description: Insufficient permissions
+    NotFound:
+      description: Resource not found
+    Conflict:
+      description: Resource conflict
+    RateLimited:
+      description: Too many authentication attempts
