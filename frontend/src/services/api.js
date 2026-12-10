@@ -35,8 +35,8 @@ export const authApi = {
 };
 
 export const carsApi = {
-  list: (includeUnavailable = false) => api.get('/cars', { params: includeUnavailable ? { available: false } : undefined }),
-  get: (id) => api.get(`/cars/${id}`),
+  list: (includeUnavailable = false, config = {}) => api.get('/cars', { ...config, params: includeUnavailable ? { available: false } : undefined }),
+  get: (id, config = {}) => api.get(`/cars/${id}`, config),
   create: (payload) => api.post('/cars', payload),
   update: (id, payload) => api.put(`/cars/${id}`, payload),
   remove: (id) => api.delete(`/cars/${id}`)
